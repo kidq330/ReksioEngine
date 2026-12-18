@@ -12,6 +12,19 @@ Each game is a folder as installed or unpacked (for example the patched releases
 
 The keys and per-game settings are in [`sweep/games.json`](sweep/games.json): `ufodemo`, `risp`, `ufo`, `ric` (Czarodzieje), `riwc` (Wehikuł Czasu) and `rikn` (Kapitan Nemo).
 
+## Playing a local game folder: `yarn generate-listing`
+
+`yarn generate-listing <game folder> [base URL]` writes `<game folder>/listing.json`, which maps each file's lowercase path to its URL under the base URL (default `http://localhost:8080`). Serve the folder at that URL with CORS and open the dev player with the `listingjson` loader:
+
+```sh
+yarn generate-listing ~/games/RiC
+npx http-server ~/games/RiC --cors -p 8080
+yarn serve
+# http://localhost:3000/?loader=listingjson&source=http://localhost:8080/listing.json
+```
+
+Run it again after moving the folder or changing the base URL.
+
 ## Sweeping scenes: `yarn sweep`
 
 Runs each scene of a game in headless Chromium with the built app (`yarn build` first) and records script errors, warnings and a screenshot per scene. The game runs on a manual clock with a fixed random seed (see [walkthroughs](#walkthroughs-yarn-walkthrough)), so a sweep gives the same results every time and takes a few seconds per scene; `--real-clock` runs it in real time instead.
