@@ -53,6 +53,28 @@ describe('ANIMO', () => {
         expect((engine.getObject('ANNMAGIA') as any).opacityWithoutSprite).toBe(200)
     })
 
+    test('LOAD drops the frames cached from the previous animation', async () => {
+        // Czarodzieje's ARCADE declares its item and object slots with TEMPLATE.ANN (a mushroom) and LOADs the
+        // real animations into them later; frames cached from the template used to stay on screen
+        const engine = new TestEngine()
+        const animo = new Animo(engine.asEngine(), null, { TYPE: 'ANIMO', NAME: 'ANNITEM0' } as any)
+        const ann = (width: number) => ({
+            events: [],
+            images: [new Uint8Array(width * 4)],
+            annImages: [{ width, height: 1 }],
+        })
+        ;(animo as any).annFile = ann(1)
+        const templateFrame = (animo as any).getTexture(0)
+        ;(animo as any).loadAnimation = async () => ann(2)
+        ;(animo as any).initSprite = async () => {}
+
+        await animo.LOAD('ITEMS\\KLUCZ_BUT.ANN')
+
+        const frame = (animo as any).getTexture(0)
+        expect(frame).not.toBe(templateFrame)
+        expect(frame.width).toBe(2)
+    })
+
     test('GETPOSITIONX with any argument is the position set with SETPOSITION', async () => {
         const engine = new TestEngine()
         const animo = new Animo(engine.asEngine(), null, { TYPE: 'ANIMO', NAME: 'ANLOCO' } as any)

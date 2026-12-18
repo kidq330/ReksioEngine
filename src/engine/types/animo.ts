@@ -962,6 +962,10 @@ export class Animo extends DisplayType<AnimoDefinition> {
     async LOAD(path: string) {
         this.destroy()
         this.annFile = await this.loadAnimation(path)
+        // The frame caches belong to the previous animation. New maps rather than clear(): clones share them.
+        this.textures = new Map()
+        this.hitmaps = new Map()
+        this.originalPixels = new Map()
         await this.initSprite()
     }
 
